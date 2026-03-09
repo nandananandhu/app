@@ -1,0 +1,37 @@
+name: Deploy Backend to EC2
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Use Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18.x'
+        
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Deploy to EC2
+      # This is a basic outline for deployment via ssh-action. 
+      # You need to define secrets: EC2_HOST, EC2_USERNAME, and EC2_SSH_KEY in your GitHub repo settings.
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.EC2_HOST }}
+        username: ${{ secrets.EC2_USERNAME }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          cd /path/to/your/backend/app
+          git pull origin main
+          npm install --production
+          pm2 restart backend-api
